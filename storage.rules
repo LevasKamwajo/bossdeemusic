@@ -1,0 +1,38 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        firestore.exists(/databases/ai-studio-android-pulse-8280436d-a7e7-4515-8fc0-87a212aef20a/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'levaskamwajo@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // Audio tracks — public streaming/downloading for listeners, admin-only writes
+    match /audio/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() &&
+        request.resource.size < 60 * 1024 * 1024 &&
+        request.resource.contentType.matches('audio/.*');
+      allow delete: if isAdmin();
+    }
+
+    // Cover artwork and artist photos — public read, admin-only writes
+    match /covers/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin();
+    }
+
+    // Deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BossDee Music",
+  "description": "The official offline music player for DJ Boss Dee — play local audio files, manage playlists, browse albums and artists, and tune sound with Equalizer and Bass Boost.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

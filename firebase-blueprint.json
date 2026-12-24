@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "Song": {
+      "title": "Song",
+      "description": "An official audio release uploaded by an authenticated administrator for DJ Boss Dee.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Song title." },
+        "artist": { "type": "string", "description": "Artist name (default DJ Boss Dee)." },
+        "albumName": { "type": "string", "description": "Album, single, or mixtape title." },
+        "albumId": { "type": "string", "description": "Optional linked album document ID." },
+        "releaseType": { "type": "string", "enum": ["SINGLE", "ALBUM", "MIXTAPE"], "description": "Category of release." },
+        "description": { "type": "string", "description": "Optional song notes or credits." },
+        "releaseDate": { "type": "string", "description": "ISO or display release date (e.g. 2026-12-21)." },
+        "audioUrl": { "type": "string", "description": "Resolved public streaming URL (R2 public domain + audioKey or direct HTTPS URL)." },
+        "audioKey": { "type": "string", "description": "Cloudflare R2 object key inside songs/." },
+        "audioStoragePath": { "type": "string", "description": "Optional legacy storage object path." },
+        "coverUrl": { "type": "string", "description": "Resolved cover artwork URL." },
+        "coverKey": { "type": "string", "description": "Cloudflare R2 object key inside covers/." },
+        "coverStoragePath": { "type": "string", "description": "Optional legacy storage path for cover image." },
+        "durationMs": { "type": "integer", "description": "Duration in milliseconds." },
+        "playCount": { "type": "integer", "description": "Total stream count." },
+        "published": { "type": "boolean", "description": "Whether visible to fans." },
+        "featured": { "type": "boolean", "description": "Whether highlighted on Home." },
+        "uploadedBy": { "type": "string", "description": "Admin UID that created the track." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "artist", "albumName", "releaseType", "releaseDate", "audioUrl", "durationMs", "playCount", "published", "featured", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "Video": {
+      "title": "Music Video",
+      "description": "An official MP4 music video hosted in Cloudflare R2 (videos/).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "description": { "type": "string" },
+        "videoKey": { "type": "string", "description": "Cloudflare R2 object key inside videos/." },
+        "videoUrl": { "type": "string", "description": "Public streaming URL for MP4 playback." },
+        "coverKey": { "type": "string", "description": "Cloudflare R2 object key inside covers/." },
+        "coverUrl": { "type": "string" },
+        "releaseDate": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "uploadedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "artist", "videoUrl", "releaseDate", "durationMs", "viewCount", "published", "featured", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "A Single, Album, or Mixtape collection managed by an administrator.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Album or mixtape title." },
+        "releaseType": { "type": "string", "enum": ["SINGLE", "ALBUM", "MIXTAPE"], "description": "Release category." },
+        "releaseDate": { "type": "string", "description": "Release date string." },
+        "description": { "type": "string", "description": "Album or mixtape description." },
+        "coverUrl": { "type": "string", "description": "Optional cover image URL." },
+        "coverStoragePath": { "type": "string", "description": "Optional Firebase Storage path." },
+        "trackIds": { "type": "array", "description": "Ordered song document IDs (max 100)." },
+        "published": { "type": "boolean", "description": "Whether visible to fans." },
+        "featured": { "type": "boolean", "description": "Whether featured on Home and Releases." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "releaseType", "releaseDate", "trackIds", "published", "featured", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ArtistProfile": {
+      "title": "Artist Profile",
+      "description": "Editable biography, photo, career info, achievements, and social links for DJ Boss Dee.",
+      "type": "object",
+      "properties": {
+        "artistName": { "type": "string" },
+        "genre": { "type": "string" },
+        "biography": { "type": "string" },
+        "careerInfo": { "type": "string" },
+        "achievements": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "tiktokUrl": { "type": "string" },
+        "twitterUrl": { "type": "string" },
+        "spotifyUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["artistName", "genre", "updatedAt"]
+    },
+    "BookingSettings": {
+      "title": "Booking Settings",
+      "description": "Configurable WhatsApp booking number and message.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": { "type": "string" },
+        "bookingHeading": { "type": "string" },
+        "bookingDescription": { "type": "string" },
+        "prefilledMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["whatsappNumber", "updatedAt"]
+    },
+    "FavouriteSong": {
+      "title": "Favourite Song",
+      "description": "Fan's saved favourite song ID under their user document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "songId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "songId", "createdAt", "updatedAt"]
+    },
+    "StorageSettings": {
+      "title": "Storage Settings",
+      "description": "Public non-secret Cloudflare R2 endpoints (API signer base URL, public media domain, bucket name).",
+      "type": "object",
+      "properties": {
+        "apiBaseUrl": { "type": "string" },
+        "publicBaseUrl": { "type": "string" },
+        "bucketName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/songs/{songId}": {
+      "schema": { "$ref": "#/entities/Song" },
+      "description": "Official catalog of uploaded songs (stores metadata and R2 keys)."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Official catalog of MP4 music videos (stores metadata and R2 keys)."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "Singles, albums, and mixtapes."
+    },
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/ArtistProfile" },
+      "description": "Publicly readable app configuration documents (profile, booking, storage)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/FavouriteSong" },
+      "description": "Admin role allowlist managed from Firebase Console."
+    },
+    "/users/{userId}/favourites/{songId}": {
+      "schema": { "$ref": "#/entities/FavouriteSong" },
+      "description": "User-scoped favourite songs."
+    }
+  }
+}

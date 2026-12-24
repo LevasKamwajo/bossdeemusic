@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">BossDee Music</string>
+    <string name="tagline">OFFLINE MUSIC PLAYER</string>
+    <string name="welcome_title">Welcome to BossDee Music</string>
+    <string name="artist_name">DJ Boss Dee</string>
+    <string name="artist_genre">Hip-hop / Rap</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_songs">Songs</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_albums">Albums</string>
+    <string name="nav_about">About</string>
+
+    <string name="status_offline_player">Offline</string>
+    <string name="status_playing_from_phone">PLAYING FROM PHONE</string>
+
+    <string name="add_phone_songs">Add Songs</string>
+    <string name="scan_music_folder">Scan Folder</string>
+    <string name="rescan_folders">Rescan</string>
+
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Next track</string>
+    <string name="action_previous">Previous track</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="action_favourite">Add to favourites</string>
+    <string name="action_unfavourite">Remove from favourites</string>
+    <string name="action_close_player">Close player</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="logo_cd">DJ Boss Dee official logo</string>
+    <string name="cover_cd">Cover artwork</string>
+    <string name="now_playing_label">NOW PLAYING</string>
+
+    <string name="empty_phone_title">No music added yet</string>
+    <string name="empty_phone_body">Tap Add Songs to pick MP3, M4A, WAV, or FLAC files, or Scan Folder to load your Music or Downloads folder. Everything plays 100% offline.</string>
+
+    <string name="booking_heading">BOOK DJ BOSS DEE</string>
+    <string name="booking_description">Want to book DJ Boss Dee for a show, event, club performance or special occasion? Save the number below or open WhatsApp when you are online.</string>
+    <string name="booking_prefilled_message">Hello DJ Boss Dee! I would like to enquire about booking you for an event. Please share your availability and booking rates.</string>
+    <string name="default_whatsapp_number">+260777789300</string>
+</resources>

@@ -1,0 +1,250 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'levaskamwajo@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidReleaseType(t) {
+      return t in ['SINGLE', 'ALBUM', 'MIXTAPE'];
+    }
+
+    function isValidSong(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 100 &&
+        data.albumName is string && data.albumName.size() >= 1 && data.albumName.size() <= 100 &&
+        (!('albumId' in data) || (data.albumId is string && data.albumId.size() <= 128)) &&
+        isValidReleaseType(data.releaseType) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+        data.releaseDate is string && data.releaseDate.size() >= 1 && data.releaseDate.size() <= 40 &&
+        data.audioUrl is string && data.audioUrl.size() >= 1 && data.audioUrl.size() <= 2000 &&
+        (!('audioKey' in data) || (data.audioKey is string && data.audioKey.size() <= 500)) &&
+        (!('audioStoragePath' in data) || (data.audioStoragePath is string && data.audioStoragePath.size() <= 500)) &&
+        (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 2000)) &&
+        (!('coverKey' in data) || (data.coverKey is string && data.coverKey.size() <= 500)) &&
+        (!('coverStoragePath' in data) || (data.coverStoragePath is string && data.coverStoragePath.size() <= 500)) &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+        data.playCount is int && data.playCount >= 0 &&
+        data.published is bool &&
+        data.featured is bool &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVideo(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 100 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+        (!('videoKey' in data) || (data.videoKey is string && data.videoKey.size() <= 500)) &&
+        data.videoUrl is string && data.videoUrl.size() >= 1 && data.videoUrl.size() <= 2000 &&
+        (!('coverKey' in data) || (data.coverKey is string && data.coverKey.size() <= 500)) &&
+        (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 2000)) &&
+        data.releaseDate is string && data.releaseDate.size() >= 1 && data.releaseDate.size() <= 40 &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+        data.viewCount is int && data.viewCount >= 0 &&
+        data.published is bool &&
+        data.featured is bool &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStorageSettings(data) {
+      return (!('apiBaseUrl' in data) || (data.apiBaseUrl is string && data.apiBaseUrl.size() <= 500)) &&
+        (!('publicBaseUrl' in data) || (data.publicBaseUrl is string && data.publicBaseUrl.size() <= 500)) &&
+        (!('bucketName' in data) || (data.bucketName is string && data.bucketName.size() <= 120)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAlbum(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        isValidReleaseType(data.releaseType) &&
+        data.releaseDate is string && data.releaseDate.size() >= 1 && data.releaseDate.size() <= 40 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1000)) &&
+        (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 2000)) &&
+        (!('coverStoragePath' in data) || (data.coverStoragePath is string && data.coverStoragePath.size() <= 500)) &&
+        data.trackIds is list && data.trackIds.size() <= 100 &&
+        (data.trackIds.size() == 0 || data.trackIds[0] is string) &&
+        data.published is bool &&
+        data.featured is bool &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProfileSettings(data) {
+      return data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 100 &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 80 &&
+        (!('biography' in data) || (data.biography is string && data.biography.size() <= 3000)) &&
+        (!('careerInfo' in data) || (data.careerInfo is string && data.careerInfo.size() <= 2000)) &&
+        (!('achievements' in data) || (data.achievements is string && data.achievements.size() <= 2000)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 2000)) &&
+        (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 500)) &&
+        (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 500)) &&
+        (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 500)) &&
+        (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 500)) &&
+        (!('twitterUrl' in data) || (data.twitterUrl is string && data.twitterUrl.size() <= 500)) &&
+        (!('spotifyUrl' in data) || (data.spotifyUrl is string && data.spotifyUrl.size() <= 500)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBookingSettings(data) {
+      return data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 25 &&
+        (!('bookingHeading' in data) || (data.bookingHeading is string && data.bookingHeading.size() <= 100)) &&
+        (!('bookingDescription' in data) || (data.bookingDescription is string && data.bookingDescription.size() <= 600)) &&
+        (!('prefilledMessage' in data) || (data.prefilledMessage is string && data.prefilledMessage.size() <= 600)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavourite(data, userId, songId) {
+      return data.userId == userId &&
+        data.songId is string && data.songId == songId && data.songId.size() >= 1 && data.songId.size() <= 128 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // Admin allowlist (read self only; manage from Firebase Console)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Official songs catalog — published tracks are publicly readable (no listener login required)
+    match /songs/{songId} {
+      allow get: if isValidId(songId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(songId) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().keys().hasAll(['title', 'artist', 'albumName', 'releaseType', 'releaseDate', 'audioUrl', 'durationMs', 'playCount', 'published', 'featured', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'artist', 'albumName', 'albumId', 'releaseType', 'description', 'releaseDate', 'audioUrl', 'audioKey', 'audioStoragePath', 'coverUrl', 'coverKey', 'coverStoragePath', 'durationMs', 'playCount', 'published', 'featured', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        isValidSong(incoming());
+      allow update: if isSignedIn() && isValidId(songId) && isValidSong(incoming()) && (
+        // Admin full metadata edit
+        (isAdmin() &&
+          incoming().uploadedBy == existing().uploadedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'albumName', 'albumId', 'releaseType', 'description', 'releaseDate', 'audioUrl', 'audioKey', 'audioStoragePath', 'coverUrl', 'coverKey', 'coverStoragePath', 'durationMs', 'playCount', 'published', 'featured', 'updatedAt'])) ||
+        // Signed-in fan playCount increment only (+1) on published songs
+        (existing().published == true &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['playCount', 'updatedAt']) &&
+          incoming().playCount == existing().playCount + 1)
+      );
+      allow delete: if isAdmin() && isValidId(songId);
+    }
+
+    // Official MP4 music videos hosted on Cloudflare R2 — published videos publicly readable
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(videoId) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().keys().hasAll(['title', 'artist', 'videoUrl', 'releaseDate', 'durationMs', 'viewCount', 'published', 'featured', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'artist', 'description', 'videoKey', 'videoUrl', 'coverKey', 'coverUrl', 'releaseDate', 'durationMs', 'viewCount', 'published', 'featured', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+        isValidVideo(incoming());
+      allow update: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) && (
+        (isAdmin() &&
+          incoming().uploadedBy == existing().uploadedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'description', 'videoKey', 'videoUrl', 'coverKey', 'coverUrl', 'releaseDate', 'durationMs', 'viewCount', 'published', 'featured', 'updatedAt'])) ||
+        (existing().published == true &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'updatedAt']) &&
+          incoming().viewCount == existing().viewCount + 1)
+      );
+      allow delete: if isAdmin() && isValidId(videoId);
+    }
+
+    // Singles, albums, and mixtapes — published releases are publicly readable
+    match /albums/{albumId} {
+      allow get: if isValidId(albumId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(albumId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['title', 'releaseType', 'releaseDate', 'trackIds', 'published', 'featured', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'releaseType', 'releaseDate', 'description', 'coverUrl', 'coverStoragePath', 'trackIds', 'published', 'featured', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isValidAlbum(incoming());
+      allow update: if isAdmin() &&
+        isValidId(albumId) &&
+        isValidAlbum(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'releaseType', 'releaseDate', 'description', 'coverUrl', 'coverStoragePath', 'trackIds', 'published', 'featured', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(albumId);
+    }
+
+    // Artist profile, WhatsApp booking, and non-secret R2 public endpoint settings
+    match /settings/{docId} {
+      allow get: if docId == 'profile' || docId == 'booking' || docId == 'storage';
+      allow list: if false;
+      allow create, update: if isAdmin() && (
+        (docId == 'profile' &&
+          incoming().keys().hasAll(['artistName', 'genre', 'updatedAt']) &&
+          incoming().keys().hasOnly(['artistName', 'genre', 'biography', 'careerInfo', 'achievements', 'photoUrl', 'instagramUrl', 'youtubeUrl', 'facebookUrl', 'tiktokUrl', 'twitterUrl', 'spotifyUrl', 'updatedAt']) &&
+          isValidProfileSettings(incoming())) ||
+        (docId == 'booking' &&
+          incoming().keys().hasAll(['whatsappNumber', 'updatedAt']) &&
+          incoming().keys().hasOnly(['whatsappNumber', 'bookingHeading', 'bookingDescription', 'prefilledMessage', 'updatedAt']) &&
+          isValidBookingSettings(incoming())) ||
+        (docId == 'storage' &&
+          incoming().keys().hasAll(['updatedAt']) &&
+          incoming().keys().hasOnly(['apiBaseUrl', 'publicBaseUrl', 'bucketName', 'updatedAt']) &&
+          isValidStorageSettings(incoming()))
+      );
+      allow delete: if false;
+    }
+
+    // User-scoped favourites
+    match /users/{userId}/favourites/{songId} {
+      allow get: if isOwner(userId) && isValidId(songId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(songId) &&
+        incoming().keys().hasAll(['userId', 'songId', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'songId', 'createdAt', 'updatedAt']) &&
+        isValidFavourite(incoming(), userId, songId);
+      allow update: if isOwner(userId) &&
+        isValidId(songId) &&
+        isValidFavourite(incoming(), userId, songId) &&
+        incoming().userId == existing().userId &&
+        incoming().songId == existing().songId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(songId);
+    }
+  }
+}

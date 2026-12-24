@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="boss_black">#FF06040A</color>
+    <color name="boss_deep_purple">#FF120821</color>
+    <color name="boss_neon_purple">#FFB54CFF</color>
+    <color name="boss_electric_violet">#FF8B2CF5</color>
+    <color name="boss_whatsapp_green">#FF25D366</color>
+    <color name="boss_logo_navy">#FF12457E</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
